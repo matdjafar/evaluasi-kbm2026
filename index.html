@@ -713,14 +713,14 @@
 
                     <!-- Pengaturan API Key Gemini (Tersembunyi secara default) -->
                     <div id="ai-key-config" class="hidden px-5 py-3.5 bg-indigo-50/70 border-b border-indigo-100">
-                        <label class="block text-xs font-bold text-indigo-900 mb-1.5">Google AI Studio API Key (Gemini):</label>
+                        <label class="block text-xs font-bold text-indigo-900 mb-1.5">Google AI Studio / Vertex AI Express API Key (Gemini):</label>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="password" id="input-gemini-key" placeholder="Masukkan API Key Google AI Studio..." class="flex-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-mono">
+                            <input type="password" id="input-gemini-key" placeholder="Masukkan API Key (AIza... atau AQ....)" class="flex-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-mono">
                             <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shrink-0">
                                 Simpan Key
                             </button>
                         </div>
-                        <p class="text-[11px] text-indigo-700 mt-1.5">API Key bawaan sudah terpasang otomatis. Anda dapat menggantinya sewaktu-waktu di sini.</p>
+                        <p class="text-[11px] text-indigo-700 mt-1.5">Mendukung API Key Google AI Studio (<code>AIza...</code>) langsung di browser, maupun key Vertex AI Express (<code>AQ...</code>) melalui Proxy <code>Code.gs</code> Google Apps Script.</p>
                     </div>
 
                     <!-- Area Output Kesimpulan AI -->
@@ -945,13 +945,13 @@
         // =========================================================
         const ADMIN_USER = "wakakur";
         const ADMIN_PASS = "dapalupa";
-        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyjKWWvQYxoF5XNsBpvEgXTfTXCcXFiXPb8JCb5S7Ac4wbV4udJYIqi_SVtQduo6goTNA/exec";
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwzQgEkK7-3MDjHm5BpbDehcN0ioqTIFqJFoClfuBj1JJ3IBooF_vpXi5G9x_qXq3MFFw/exec";
         const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6IgtMnigrWxECjtrm47_0pvc-dvaVy2D75EGSeg2zSnuA";
 
         const STORAGE_KEYS = {
             RESPONSES: "smait_al_ishlah_eval_responses_v2",
             SETTINGS: "smait_al_ishlah_eval_settings_v2",
-            GAS_URL: "smait_al_ishlah_eval_gas_url_v2",
+            GAS_URL: "smait_al_ishlah_eval_gas_url_v3",
             GEMINI_KEY: "smait_al_ishlah_eval_gemini_key_v2",
             ADMIN_SESSION: "smait_al_ishlah_admin_logged_in"
         };
@@ -1089,6 +1089,10 @@
             "",
             "function doGet(e) {",
             "  try {",
+            "    if (e && e.parameter && e.parameter.action === 'check_ai') {",
+            "      return ContentService.createTextOutput(JSON.stringify({ status: 'success', aiProxy: true }))",
+            "        .setMimeType(ContentService.MimeType.JSON);",
+            "    }",
             "    const sheet = getOrCreateSheet();",
             "    const rows = sheet.getDataRange().getValues();",
             "    const data = [];",
@@ -1128,8 +1132,11 @@
             "",
             "function doPost(e) {",
             "  try {",
-            "    const sheet = getOrCreateSheet();",
             "    const body = JSON.parse(e.postData.contents);",
+            "    if (body.action === 'ai_summary') {",
+            "      return handleAiSummary(body);",
+            "    }",
+            "    const sheet = getOrCreateSheet();",
             "",
             "    if (body.action === 'delete' && body.id) {",
             "      const rows = sheet.getDataRange().getValues();",
@@ -1172,15 +1179,54 @@
             "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))",
             "      .setMimeType(ContentService.MimeType.JSON);",
             "  }",
+            "}",
+            "",
+            "function handleAiSummary(body) {",
+            "  const apiKey = String(body.apiKey || '').trim();",
+            "  const prompt = String(body.prompt || '').trim();",
+            "  if (!apiKey || !prompt) {",
+            "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'API Key atau prompt kosong.' }))",
+            "      .setMimeType(ContentService.MimeType.JSON);",
+            "  }",
+            "  const isAQKey = apiKey.indexOf('AQ.') === 0;",
+            "  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.0-flash'];",
+            "  const endpoints = [];",
+            "  const addSet = function (isVertex) {",
+            "    models.forEach(function (m) {",
+            "      endpoints.push({",
+            "        model: m + (isVertex ? ' (Vertex AI Express)' : ' (Gemini API)'),",
+            "        url: (isVertex ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/' : 'https://generativelanguage.googleapis.com/v1beta/models/') + m + ':generateContent?key=' + encodeURIComponent(apiKey)",
+            "      });",
+            "    });",
+            "  };",
+            "  if (isAQKey) { addSet(true); addSet(false); } else { addSet(false); addSet(true); }",
+            "  const payload = JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 2048 } });",
+            "  let lastErr = '';",
+            "  for (let i = 0; i < endpoints.length; i++) {",
+            "    try {",
+            "      const resp = UrlFetchApp.fetch(endpoints[i].url, { method: 'post', contentType: 'application/json', payload: payload, muteHttpExceptions: true });",
+            "      const code = resp.getResponseCode();",
+            "      const parsed = JSON.parse(resp.getContentText());",
+            "      if (code >= 200 && code < 300 && parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts) {",
+            "        const text = parsed.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('').trim();",
+            "        if (text) return ContentService.createTextOutput(JSON.stringify({ status: 'success', text: text, model: endpoints[i].model })).setMimeType(ContentService.MimeType.JSON);",
+            "      } else {",
+            "        lastErr = endpoints[i].model + ': ' + ((parsed && parsed.error && parsed.error.message) ? parsed.error.message : ('HTTP ' + code));",
+            "      }",
+            "    } catch (err) { lastErr = err.toString(); }",
+            "  }",
+            "  return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: lastErr || 'Semua endpoint AI gagal diakses.' })).setMimeType(ContentService.MimeType.JSON);",
             "}"
         ].join("\n");
 
-        // State Aplikasi
-        let appState = {
+        // =========================================================
+        // STATE APLIKASI & INISIALISASI HALAMAN
+        // =========================================================
+        const appState = {
             responses: [],
-            isAdminLoggedIn: false,
             gasUrl: DEFAULT_GAS_URL,
             geminiApiKey: DEFAULT_GEMINI_API_KEY,
+            isAdminLoggedIn: false,
             lastAiText: "",
             settings: {
                 unit: "SMA Islam Terpadu Al Ishlah Gorontalo",
@@ -1188,97 +1234,99 @@
                 ta: "2026/2027",
                 semester: "Ganjil",
                 calcMethod: "avg",
-                totalGuru: 11
+                totalGuru: TEACHER_DIRECTORY.length
             }
         };
 
-        // =========================================================
-        // INISIALISASI APLIKASI
-        // =========================================================
         document.addEventListener("DOMContentLoaded", function () {
             populateTeacherDropdown();
-            loadLocalState();
+            loadSettings();
+            loadLocalResponses();
             renderGasCodeBlock();
             updateConnectionBadges();
 
             if (sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === "true") {
                 appState.isAdminLoggedIn = true;
-                switchView("admin");
             }
 
-            if (appState.gasUrl) {
+            // Sinkronisasi awal dari Google Spreadsheet jika URL tersedia
+            if (appState.gasUrl && appState.gasUrl.startsWith("http")) {
                 fetchDataFromSource(true);
             }
         });
 
         function populateTeacherDropdown() {
-            const select = document.getElementById("f-nama");
-            if (!select) return;
-            select.innerHTML = '<option value="">-- Pilih Nama Ustadz / Ustadzah --</option>';
-            TEACHER_DIRECTORY.forEach(function (t) {
+            const selectEl = document.getElementById("f-nama");
+            if (!selectEl) return;
+
+            selectEl.innerHTML = '<option value="">-- Pilih Nama Ustadz / Ustadzah --</option>';
+            TEACHER_DIRECTORY.forEach(function (teacher) {
                 const opt = document.createElement("option");
-                opt.value = t.nama;
-                opt.textContent = t.nama;
-                select.appendChild(opt);
+                opt.value = teacher.nama;
+                opt.textContent = teacher.nama;
+                selectEl.appendChild(opt);
             });
         }
 
-        function loadLocalState() {
+        function loadSettings() {
             try {
-                const savedResponses = localStorage.getItem(STORAGE_KEYS.RESPONSES);
-                if (savedResponses) {
-                    appState.responses = JSON.parse(savedResponses) || [];
-                }
-
                 const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
                 if (savedSettings) {
                     appState.settings = Object.assign({}, appState.settings, JSON.parse(savedSettings));
-                    if (appState.settings.totalGuru === 10) {
-                        appState.settings.totalGuru = 11;
-                    }
                 }
 
                 const savedGasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
-                if (savedGasUrl !== null && savedGasUrl.trim() !== "") {
-                    appState.gasUrl = savedGasUrl.trim();
-                } else {
-                    appState.gasUrl = DEFAULT_GAS_URL;
+                if (savedGasUrl !== null) {
+                    appState.gasUrl = savedGasUrl;
                 }
 
                 const savedGeminiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
-                if (savedGeminiKey && savedGeminiKey.trim() !== "") {
+                if (savedGeminiKey && savedGeminiKey.trim()) {
                     appState.geminiApiKey = savedGeminiKey.trim();
-                } else {
-                    appState.geminiApiKey = DEFAULT_GEMINI_API_KEY;
                 }
             } catch (e) {
-                console.error("Gagal memuat state lokal:", e);
+                console.error("Gagal memuat pengaturan lokal:", e);
             }
 
-            const elUnit = document.getElementById("input-unit");
-            const elKepala = document.getElementById("input-kepala-unit");
-            const elTa = document.getElementById("input-ta");
-            const elSem = document.getElementById("select-semester-lpmi");
-            const elMethod = document.getElementById("calc-method");
-            const elTotal = document.getElementById("input-total-guru");
-            const elGas = document.getElementById("input-gas-url");
-            const elGemini = document.getElementById("input-gemini-key");
+            // Isi form pengaturan Admin Wakakur
+            const unitEl = document.getElementById("input-unit");
+            const kepalaEl = document.getElementById("input-kepala-unit");
+            const taEl = document.getElementById("input-ta");
+            const semEl = document.getElementById("select-semester-lpmi");
+            const methodEl = document.getElementById("calc-method");
+            const totalEl = document.getElementById("input-total-guru");
+            const gasEl = document.getElementById("input-gas-url");
+            const keyEl = document.getElementById("input-gemini-key");
 
-            if (elUnit) elUnit.value = appState.settings.unit || "SMA Islam Terpadu Al Ishlah Gorontalo";
-            if (elKepala) elKepala.value = appState.settings.kepalaUnit || "";
-            if (elTa) elTa.value = appState.settings.ta || "2026/2027";
-            if (elSem) elSem.value = appState.settings.semester || "Ganjil";
-            if (elMethod) elMethod.value = appState.settings.calcMethod || "avg";
-            if (elTotal) elTotal.value = appState.settings.totalGuru || 11;
-            if (elGas) elGas.value = appState.gasUrl || "";
-            if (elGemini) elGemini.value = appState.geminiApiKey || "";
+            if (unitEl) unitEl.value = appState.settings.unit || "SMA Islam Terpadu Al Ishlah Gorontalo";
+            if (kepalaEl) kepalaEl.value = appState.settings.kepalaUnit || "";
+            if (taEl) taEl.value = appState.settings.ta || "2026/2027";
+            if (semEl) semEl.value = appState.settings.semester || "Ganjil";
+            if (methodEl) methodEl.value = appState.settings.calcMethod || "avg";
+            if (totalEl) totalEl.value = appState.settings.totalGuru || TEACHER_DIRECTORY.length;
+            if (gasEl) gasEl.value = appState.gasUrl || "";
+            if (keyEl) keyEl.value = appState.geminiApiKey || "";
+        }
+
+        function loadLocalResponses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.RESPONSES);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        appState.responses = parsed;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal memuat data lokal:", e);
+            }
         }
 
         function saveLocalResponses() {
             try {
                 localStorage.setItem(STORAGE_KEYS.RESPONSES, JSON.stringify(appState.responses));
             } catch (e) {
-                console.error("Gagal menyimpan ke localStorage:", e);
+                console.error("Gagal menyimpan data lokal:", e);
             }
         }
 
@@ -1290,20 +1338,36 @@
             if (navBadge) {
                 if (isConnected) {
                     navBadge.className = "hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
-                    navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Spreadsheet';
+                    navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung Spreadsheet';
                 } else {
                     navBadge.className = "hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
-                    navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal';
+                    navBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Mode Lokal';
                 }
             }
 
             if (adminBadge) {
                 if (isConnected) {
-                    adminBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
-                    adminBadge.textContent = "Terhubung Google Spreadsheet";
+                    adminBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+                    adminBadge.textContent = "Terhubung Spreadsheet";
                 } else {
                     adminBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
-                    adminBadge.textContent = "Mode Lokal (Browser)";
+                    adminBadge.textContent = "Mode Lokal";
+                }
+            }
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries) {
+            let delay = 800;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const resp = await fetch(url, options);
+                if (resp.status !== 429 && resp.status < 500) {
+                    return resp;
+                }
+                if (attempt < maxRetries) {
+                    await new Promise(function (resolve) { setTimeout(resolve, delay); });
+                    delay *= 2;
+                } else {
+                    return resp;
                 }
             }
         }
@@ -1980,47 +2044,95 @@
                 "4. Rekomendasi Program Tindak Lanjut Bidang Kurikulum"
             ].join("\n");
 
-            // Mendukung kunci Vertex AI Express (AQ.*) maupun Gemini API standar (AIza*)
-            const isVertexExpressKey = apiKey.startsWith("AQ.");
-            const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-            const endpointBuilders = isVertexExpressKey
-                ? [
-                    function (m) { return "https://aiplatform.googleapis.com/v1/publishers/google/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); },
-                    function (m) { return "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); }
-                ]
-                : [
-                    function (m) { return "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); },
-                    function (m) { return "https://aiplatform.googleapis.com/v1/publishers/google/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); }
-                ];
-
-            const requestBody = JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.4,
-                    maxOutputTokens: 1500
-                }
-            });
-
+            // =========================================================
+            // JALUR 1: PROXY GOOGLE APPS SCRIPT (BEBAS CORS - IDEAL UNTUK KEY AQ.*)
+            // =========================================================
             let aiResultText = "";
-            let lastError = null;
-            let usedFallback = false;
+            let aiSourceModel = "";
+            let lastError = "";
+            let proxySupported = false;
 
-            outerLoop:
-            for (let b = 0; b < endpointBuilders.length; b++) {
-                for (let i = 0; i < modelsToTry.length; i++) {
-                    const endpoint = endpointBuilders[b](modelsToTry[i]);
+            if (appState.gasUrl && appState.gasUrl.startsWith("http")) {
+                try {
+                    const checkUrl = appState.gasUrl + (appState.gasUrl.includes("?") ? "&" : "?") + "action=check_ai";
+                    const checkResp = await fetch(checkUrl);
+                    const checkJson = await checkResp.json();
+                    if (checkJson && checkJson.aiProxy === true) {
+                        proxySupported = true;
+                        const proxyResp = await fetch(appState.gasUrl, {
+                            method: "POST",
+                            redirect: "follow",
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({
+                                action: "ai_summary",
+                                apiKey: apiKey,
+                                prompt: prompt
+                            })
+                        });
+                        const proxyJson = await proxyResp.json();
+                        if (proxyJson && proxyJson.status === "success" && proxyJson.text) {
+                            aiResultText = proxyJson.text.trim();
+                            aiSourceModel = (proxyJson.model || "Gemini AI") + " via Apps Script";
+                        } else if (proxyJson && proxyJson.message) {
+                            lastError = "Proxy Apps Script: " + proxyJson.message;
+                        }
+                    }
+                } catch (proxyErr) {
+                    lastError = "Proxy Apps Script tidak merespons: " + proxyErr.message;
+                }
+            }
+
+            // =========================================================
+            // JALUR 2: LANGSUNG DARI BROWSER (GEMINI API + CANVAS RUNTIME)
+            // =========================================================
+            if (!aiResultText) {
+                const requestBody = JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.4,
+                        maxOutputTokens: 2048
+                    }
+                });
+
+                const directAttempts = [];
+                const models = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+
+                // Coba generativelanguage.googleapis.com (mendukung CORS browser) dengan API Key pengguna
+                models.forEach(function (m) {
+                    directAttempts.push({
+                        label: m + " (Direct Gemini API)",
+                        url: "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey)
+                    });
+                });
+
+                // Coba runtime Gemini 3 Flash Preview (aktif otomatis saat dibuka di Preview Canvas)
+                directAttempts.push({
+                    label: "gemini-3-flash-preview (Canvas Runtime)",
+                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key="
+                });
+
+                // Coba Vertex AI Express langsung sebagai upaya terakhir
+                if (apiKey.startsWith("AQ.")) {
+                    directAttempts.push({
+                        label: "gemini-2.5-flash (Direct Vertex Express)",
+                        url: "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey)
+                    });
+                }
+
+                for (let i = 0; i < directAttempts.length; i++) {
+                    const attempt = directAttempts[i];
                     try {
-                        const resp = await fetch(endpoint, {
+                        const resp = await fetchWithBackoff(attempt.url, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: requestBody
-                        });
+                        }, 2);
 
                         let data = null;
                         try {
                             data = await resp.json();
                         } catch (parseErr) {
-                            throw new Error("Respons server tidak valid (HTTP " + resp.status + ")");
+                            throw new Error("Respons tidak valid (HTTP " + resp.status + ")");
                         }
 
                         if (!resp.ok) {
@@ -2033,32 +2145,52 @@
 
                         if (text && text.trim()) {
                             aiResultText = text.trim();
-                            break outerLoop;
+                            aiSourceModel = attempt.label;
+                            break;
                         }
                     } catch (err) {
-                        lastError = err;
+                        if (!lastError) {
+                            lastError = err.message || String(err);
+                        }
                     }
                 }
             }
 
-            // Fallback analitik otomatis apabila API Google AI tidak dapat dijangkau / kuota habis
+            // =========================================================
+            // JALUR 3: FALLBACK ANALISIS LOKAL TERSTRUKTUR
+            // =========================================================
+            let usedFallback = false;
             if (!aiResultText) {
                 usedFallback = true;
-                aiResultText = buildLocalAnalyticalSummary(stats, lastError ? lastError.message : "");
+                aiResultText = buildLocalAnalyticalSummary(stats, lastError);
             }
 
             loadingEl.classList.add("hidden");
             genBtn.disabled = false;
 
             appState.lastAiText = aiResultText;
-            outputEl.innerHTML = formatMarkdownToSafeHtml(aiResultText);
+
+            let statusBannerHtml = "";
+            if (!usedFallback) {
+                statusBannerHtml = '<div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">' +
+                    '<span class="font-bold">✨ Analisis AI Aktif:</span> <span>Dihasilkan otomatis oleh <strong>' + escapeHtml(aiSourceModel) + '</strong>.</span></div>';
+            } else {
+                const hintMsg = (apiKey.startsWith("AQ.") && !proxySupported)
+                    ? "API Key berawalan <code>AQ.</code> diblokir kebijakan CORS saat dipanggil langsung dari browser. <strong>Solusi:</strong> Salin ulang <code>Code.gs</code> terbaru (tab Database) ke Google Apps Script lalu klik <em>Terapkan &gt; Kelola Deployment &gt; Versi Baru</em>, atau gunakan API Key Google AI Studio berawalan <code>AIza...</code>."
+                    : ("Koneksi ke API Gemini belum berhasil (" + escapeHtml(lastError || "jaringan/key tidak valid") + "). Menampilkan rangkuman otomatis lokal.");
+                statusBannerHtml = '<div class="mb-4 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">' +
+                    '<p class="font-bold mb-1">ℹ️ Mode Analisis Lokal (Fallback)</p>' +
+                    '<p>' + hintMsg + '</p></div>';
+            }
+
+            outputEl.innerHTML = statusBannerHtml + formatMarkdownToSafeHtml(aiResultText);
             outputEl.classList.remove("hidden");
             copyBtn.classList.remove("hidden");
 
             if (usedFallback) {
-                showToast("Kesimpulan dirangkum via Analisis Lokal (API Gemini sedang tidak terjangkau).", "info");
+                showToast("Menggunakan Analisis Lokal — silakan perbarui Code.gs untuk mengaktifkan Proxy AI.", "info");
             } else {
-                showToast("Kesimpulan Gemini AI berhasil dibuat!", "success");
+                showToast("Kesimpulan " + aiSourceModel + " berhasil dibuat!", "success");
             }
         }
 
