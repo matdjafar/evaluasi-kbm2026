@@ -563,7 +563,7 @@
                         <p class="text-xs font-semibold text-slate-500 uppercase">Guru Mengisi</p>
                         <div class="mt-2 flex items-baseline gap-2">
                             <span id="kpi-responden" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                            <span id="kpi-target-label" class="text-xs text-slate-500">/ 10 target</span>
+                            <span id="kpi-target-label" class="text-xs text-slate-500">/ 11 target</span>
                         </div>
                     </div>
                     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
@@ -620,12 +620,12 @@
                                 <select id="calc-method" onchange="saveSettingsAndRender()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none">
                                     <option value="avg">Rata-rata Capaian Guru (%)</option>
                                     <option value="tuntas">Persentase Guru Tuntas 100% (dari Responden)</option>
-                                    <option value="target">Persentase Guru Tuntas 100% (dari Total 10 Guru)</option>
+                                    <option value="target">Persentase Guru Tuntas 100% (dari Total 11 Guru)</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Total Guru SMA:</label>
-                                <input type="number" id="input-total-guru" min="1" value="10" onchange="saveSettingsAndRender()" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-center bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <input type="number" id="input-total-guru" min="1" value="11" onchange="saveSettingsAndRender()" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-center bg-slate-50 focus:ring-2 focus:ring-indigo-500 outline-none">
                             </div>
                         </div>
 
@@ -747,16 +747,16 @@
                  ADMIN TAB 2: DATA RESPONDEN GURU
             ================================================== -->
             <div id="admin-tab-responden" class="hidden space-y-4">
-                <!-- Monitoring Progres 10 Guru SMA -->
+                <!-- Monitoring Progres 11 Guru SMA -->
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                         <div>
-                            <h3 class="text-sm font-bold text-slate-900">Monitoring Status Pengisian Guru SMA</h3>
+                            <h3 class="text-sm font-bold text-slate-900">Monitoring Status Pengisian Guru SMA (11 Guru)</h3>
                             <p class="text-xs text-slate-500">Pantau guru yang sudah mengirim laporan evaluasi dan yang belum mengisi.</p>
                         </div>
                         <div class="flex items-center gap-3 text-xs font-semibold">
                             <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Sudah (<span id="tracker-done-count">0</span>)</span>
-                            <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Belum (<span id="tracker-pending-count">10</span>)</span>
+                            <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Belum (<span id="tracker-pending-count">11</span>)</span>
                         </div>
                     </div>
                     <div id="teacher-tracker-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -828,26 +828,23 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">2. Kode Google Apps Script (<code class="text-indigo-600">Code.gs</code>)</h3>
-                            <p class="text-xs sm:text-sm text-slate-500">Salin kode berikut ke menu <strong>Ekstensi &gt; Apps Script</strong> di Google Spreadsheet Anda.</p>
+                            <p class="text-xs sm:text-sm text-slate-500">Salin kode berikut (atau dari file terpisah <strong>Code.gs</strong>) ke menu <strong>Ekstensi &gt; Apps Script</strong> di Google Spreadsheet Anda.</p>
                         </div>
-                        <button onclick="copyGasScript()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition self-start">
+                        <button type="button" onclick="copyGasScript()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            Salin Kode Code.gs
+                            Salin Code.gs
                         </button>
                     </div>
 
-                    <!-- Panduan Ringkas -->
                     <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-600 space-y-1.5 mb-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                        <li>Buka <strong>Google Spreadsheet</strong> baru (atau file Spreadsheet DSM Anda).</li>
-                        <li>Klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
-                        <li>Hapus kode bawaan, lalu <strong>Tempel (Paste)</strong> seluruh kode di bawah ini dan klik <strong>Simpan (Ctrl+S)</strong>.</li>
-                        <li>Klik tombol <strong>Terapkan (Deploy) &gt; Deployment Baru (New deployment)</strong>.</li>
-                        <li>Pilih jenis: <strong>Aplikasi Web (Web app)</strong>.</li>
-                        <li>Atur <em>Jalankan sebagai (Execute as)</em>: <strong>Saya (Me)</strong>, dan <em>Yang memiliki akses (Who has access)</em>: <strong>Siapa saja (Anyone)</strong>.</li>
-                        <li>Klik <strong>Terapkan (Deploy)</strong>, berikan izin akses, lalu salin <strong>URL Aplikasi Web</strong> ke kolom di atas.</li>
+                        <li>Buka Google Spreadsheet baru, lalu klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
+                        <li>Hapus seluruh kode bawaan, lalu tempel (Paste) isi file <strong>Code.gs</strong> di bawah ini dan klik <strong>Simpan (Ctrl+S)</strong>.</li>
+                        <li>Klik <strong>Terapkan (Deploy) &gt; Deployment Baru (New deployment)</strong>, pilih jenis <strong>Aplikasi Web (Web app)</strong>.</li>
+                        <li>Atur <em>Jalankan sebagai</em>: <strong>Saya (Me)</strong> dan <em>Yang memiliki akses</em>: <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
+                        <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempel pada kolom di atas, lalu klik <strong>Simpan &amp; Tes Koneksi</strong>.</li>
                     </ol>
 
-                    <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed max-h-96 overflow-y-auto"></pre>
+                    <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-80 leading-relaxed"></pre>
                 </div>
             </div>
         </section>
@@ -856,28 +853,28 @@
     <!-- =========================================================
          FOOTER
     ========================================================== -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
-            Evaluasi Pembelajaran SMA Islam Terpadu Al Ishlah Gorontalo • Mendukung Integrasi Google Spreadsheet (Apps Script)
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-6xl mx-auto px-4">
+            &copy; 2026 Bidang Akademik &amp; Kurikulum • SMA Islam Terpadu Al Ishlah Gorontalo (LPMI Yayasan Al Ishlah Gorontalo)
         </div>
     </footer>
 
     <!-- =========================================================
-         MODAL: LOGIN ADMIN WAKAKUR
+         MODAL LOGIN ADMIN WAKAKUR
     ========================================================== -->
-    <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl animate-fade-in">
+    <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-fade-in">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Login Admin Wakakur</h3>
-                        <p class="text-xs text-slate-500">Masukkan kredensial untuk mengakses rekap DSM</p>
+                        <p class="text-xs text-slate-500">Akses Dashboard Rekap LPMI</p>
                     </div>
                 </div>
-                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -885,88 +882,90 @@
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
-                    <input type="text" id="login-user" required autocomplete="username" placeholder="Masukkan username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="text" id="login-user" required autocomplete="username" placeholder="Masukkan username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                 </div>
-                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200">
+                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">
                     Username atau password salah. Silakan coba lagi.
                 </p>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">Masuk Dashboard</button>
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">Masuk Dashboard</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL: DETAIL RESPONDEN & KONFIRMASI
+         MODAL DETAIL LAPORAN GURU
     ========================================================== -->
-    <div id="modal-detail" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl animate-fade-in max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-900" id="detail-title">Detail Laporan Guru</h3>
-                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 p-1">
+    <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
+                <h3 id="detail-title" class="text-base font-bold text-slate-900 truncate pr-4">Detail Laporan Guru</h3>
+                <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div id="detail-body" class="space-y-3 text-sm text-slate-700"></div>
-            <div class="mt-6 flex justify-end">
-                <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Tutup</button>
+            <div id="detail-body" class="p-5 overflow-y-auto space-y-3 text-sm"></div>
+            <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+                <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition">Tutup</button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL: CUSTOM CONFIRMATION (PENGGANTI confirm())
+         MODAL KONFIRMASI KUSTOM (PENGGANTI confirm())
     ========================================================== -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-fade-in">
-            <h3 class="text-base font-bold text-slate-900 mb-2" id="confirm-title">Konfirmasi</h3>
-            <p class="text-sm text-slate-600 mb-5" id="confirm-message">Apakah Anda yakin?</p>
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-fade-in">
+            <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-2">Konfirmasi</h3>
+            <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">Apakah Anda yakin?</p>
             <div class="flex justify-end gap-2">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Lanjutkan</button>
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Lanjutkan</button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         TOAST NOTIFICATION (PENGGANTI alert())
+         TOAST NOTIFICATION CONTAINER
     ========================================================== -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- =========================================================
-         JAVASCRIPT APPLICATION LOGIC
+         APPLICATION JAVASCRIPT
     ========================================================== -->
     <script>
-        // Kredensial Admin Wakakur
+        // =========================================================
+        // KONFIGURASI UTAMA & DIREKTORI 11 USTADZ/USTADZAH (A - Z)
+        // =========================================================
         const ADMIN_USER = "wakakur";
         const ADMIN_PASS = "dapalupa";
-
-        // URL Web App Google Apps Script bawaan agar otomatis aktif untuk semua guru
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwY3yIgfJcE1g6dM2mS3XbmntuvPnR4HWchK7jQ6rO6XTBYs1SBZ9V7MT3vrpPZSftN/exec";
-
-        // API Key Google AI Studio (Gemini) untuk fitur Kesimpulan AI
         const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6IgtMnigrWxECjtrm47_0pvc-dvaVy2D75EGSeg2zSnuA";
 
-        // Key LocalStorage
         const STORAGE_KEYS = {
-            RESPONSES: "smait_alishlah_lpmi_responses_v1",
-            SETTINGS: "smait_alishlah_lpmi_settings_v1",
-            GAS_URL: "smait_alishlah_lpmi_gas_url_v1",
-            GEMINI_KEY: "smait_alishlah_lpmi_gemini_key_v1",
-            ADMIN_SESSION: "smait_alishlah_lpmi_admin_session_v1"
+            RESPONSES: "smait_al_ishlah_eval_responses_v2",
+            SETTINGS: "smait_al_ishlah_eval_settings_v2",
+            GAS_URL: "smait_al_ishlah_eval_gas_url_v2",
+            GEMINI_KEY: "smait_al_ishlah_eval_gemini_key_v2",
+            ADMIN_SESSION: "smait_al_ishlah_admin_logged_in"
         };
 
-        // Direktori 10 Ustadz & Ustadzah SMA Islam Terpadu Al Ishlah Gorontalo (Terurut A - Z)
+        // Direktori 11 Ustadz & Ustadzah SMA Islam Terpadu Al Ishlah Gorontalo (Terurut A - Z)
         const TEACHER_DIRECTORY = [
             {
                 nama: "Abdul K Ismail, M.Hum",
                 mapel: "Bahasa Inggris (X, XI, XII); Bahasa Inggris Tingkat Lanjut (XI)",
+                kelas: ["X", "XI", "XII"]
+            },
+            {
+                nama: "Azly M. Maumbu, S.Pd",
+                mapel: "Bahasa Arab (X, XI, XII)",
                 kelas: ["X", "XI", "XII"]
             },
             {
@@ -1012,11 +1011,6 @@
             {
                 nama: "Yulin Kamumu, S.Pd",
                 mapel: "Bahasa Indonesia (X, XI, XII); Bahasa Indonesia Tingkat Lanjut (XI)",
-                kelas: ["X", "XI", "XII"]
-            }
-            {
-                nama: "Azly M. Maumbu, S.Pd",
-                mapel: "Bahasa Arab (X, XI, XII)",
                 kelas: ["X", "XI", "XII"]
             }
         ];
@@ -1067,7 +1061,7 @@
             }
         ];
 
-        // Template Kode Google Apps Script (Code.gs)
+        // Template Kode Google Apps Script (Code.gs) - sama dengan file terpisah Code.gs
         const GAS_SCRIPT_TEMPLATE = [
             "const SHEET_NAME = 'Data_Evaluasi_SMAIT';",
             "",
@@ -1194,7 +1188,7 @@
                 ta: "2026/2027",
                 semester: "Ganjil",
                 calcMethod: "avg",
-                totalGuru: 10
+                totalGuru: 11
             }
         };
 
@@ -1207,13 +1201,11 @@
             renderGasCodeBlock();
             updateConnectionBadges();
 
-            // Jika sebelumnya sudah login admin di tab ini, buka langsung dashboard admin
             if (sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === "true") {
                 appState.isAdminLoggedIn = true;
                 switchView("admin");
             }
 
-            // Sinkronisasi awal jika URL Google Apps Script aktif
             if (appState.gasUrl) {
                 fetchDataFromSource(true);
             }
@@ -1241,6 +1233,9 @@
                 const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
                 if (savedSettings) {
                     appState.settings = Object.assign({}, appState.settings, JSON.parse(savedSettings));
+                    if (appState.settings.totalGuru === 10) {
+                        appState.settings.totalGuru = 11;
+                    }
                 }
 
                 const savedGasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
@@ -1260,7 +1255,6 @@
                 console.error("Gagal memuat state lokal:", e);
             }
 
-            // Terapkan pengaturan ke input form Admin
             const elUnit = document.getElementById("input-unit");
             const elKepala = document.getElementById("input-kepala-unit");
             const elTa = document.getElementById("input-ta");
@@ -1275,7 +1269,7 @@
             if (elTa) elTa.value = appState.settings.ta || "2026/2027";
             if (elSem) elSem.value = appState.settings.semester || "Ganjil";
             if (elMethod) elMethod.value = appState.settings.calcMethod || "avg";
-            if (elTotal) elTotal.value = appState.settings.totalGuru || 10;
+            if (elTotal) elTotal.value = appState.settings.totalGuru || 11;
             if (elGas) elGas.value = appState.gasUrl || "";
             if (elGemini) elGemini.value = appState.geminiApiKey || "";
         }
@@ -1506,7 +1500,6 @@
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<span>Mengirim Laporan...</span>';
 
-            // Simpan ke state lokal (ganti jika nama & semester sama agar tidak dobel)
             const existingIdx = appState.responses.findIndex(function (r) {
                 return r.nama === payload.nama && r.semester === payload.semester;
             });
@@ -1517,7 +1510,6 @@
             }
             saveLocalResponses();
 
-            // Kirim ke Google Apps Script jika terkonfigurasi
             let cloudSuccess = false;
             if (appState.gasUrl && appState.gasUrl.startsWith("http")) {
                 try {
@@ -1567,7 +1559,6 @@
                 const json = await response.json();
 
                 if (json && json.status === "success" && Array.isArray(json.data)) {
-                    // Ambil entri terbaru per guru jika ada beberapa kiriman
                     const latestByTeacher = new Map();
                     json.data.forEach(function (item) {
                         const key = (item.nama || "") + "__" + (item.semester || "");
@@ -1624,7 +1615,7 @@
             appState.settings.ta = document.getElementById("input-ta").value;
             appState.settings.semester = document.getElementById("select-semester-lpmi").value;
             appState.settings.calcMethod = document.getElementById("calc-method").value;
-            appState.settings.totalGuru = Math.max(1, Number(document.getElementById("input-total-guru").value) || 10);
+            appState.settings.totalGuru = Math.max(1, Number(document.getElementById("input-total-guru").value) || 11);
 
             try {
                 localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
@@ -1638,7 +1629,7 @@
         function calculateIndicatorStats() {
             const responses = appState.responses;
             const count = responses.length;
-            const totalTarget = Math.max(1, Number(appState.settings.totalGuru) || 10);
+            const totalTarget = Math.max(1, Number(appState.settings.totalGuru) || 11);
             const method = appState.settings.calcMethod || "avg";
 
             return DSM_INDICATORS.map(function (ind) {
@@ -1689,7 +1680,6 @@
         }
 
         function renderAdminDashboard() {
-            // Update header metadata preview
             document.getElementById("preview-unit").textContent = appState.settings.unit || "SMA Islam Terpadu Al Ishlah Gorontalo";
             document.getElementById("preview-ta").textContent = appState.settings.ta || "2026/2027";
             document.getElementById("preview-kepala").textContent = appState.settings.kepalaUnit || "-";
@@ -1697,9 +1687,8 @@
 
             const stats = calculateIndicatorStats();
             const count = appState.responses.length;
-            const totalTarget = appState.settings.totalGuru || 10;
+            const totalTarget = appState.settings.totalGuru || 11;
 
-            // Update KPI Cards
             document.getElementById("kpi-responden").textContent = count;
             document.getElementById("kpi-target-label").textContent = "/ " + totalTarget + " target";
             document.getElementById("count-responden-tab").textContent = count;
@@ -1727,7 +1716,6 @@
             document.getElementById("kpi-hijau").textContent = hijauCount;
             document.getElementById("kpi-merah").textContent = merahCount;
 
-            // Render Tabel Rekap 6 Indikator LPMI
             const tbody = document.getElementById("dsm-table-body");
             tbody.innerHTML = stats.map(function (item) {
                 let badgeClass = "bg-slate-100 text-slate-600";
@@ -1765,7 +1753,6 @@
         }
 
         function renderRespondenTable() {
-            // 1. Render Grid Monitoring 10 Guru
             const submittedNames = new Set(appState.responses.map(function (r) {
                 return (r.nama || "").trim().toLowerCase();
             }));
@@ -1790,7 +1777,6 @@
             if (doneEl) doneEl.textContent = doneCount;
             if (pendingEl) pendingEl.textContent = Math.max(0, TEACHER_DIRECTORY.length - doneCount);
 
-            // 2. Render Tabel Data Responden
             const query = (document.getElementById("search-guru").value || "").toLowerCase();
             const filtered = appState.responses.filter(function (r) {
                 return (r.nama || "").toLowerCase().includes(query) || (r.mapel || "").toLowerCase().includes(query);
@@ -1827,8 +1813,8 @@
                     '  <td class="py-3 px-3 text-center">' + scoreBadge(r.q_litnum) + '</td>',
                     '  <td class="py-3 px-4 text-center">',
                     '    <div class="inline-flex items-center gap-1.5">',
-                    '      <button onclick="openDetailModal(\'' + escapeHtml(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">Detail</button>',
-                    '      <button onclick="deleteResponseById(\'' + escapeHtml(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Hapus</button>',
+                    '      <button type="button" onclick="openDetailModal(\'' + escapeHtml(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">Detail</button>',
+                    '      <button type="button" onclick="deleteResponseById(\'' + escapeHtml(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Hapus</button>',
                     '    </div>',
                     '  </td>',
                     '</tr>'
@@ -1919,7 +1905,7 @@
         }
 
         // =========================================================
-        // FITUR KESIMPULAN & REKOMENDASI AI (GEMINI)
+        // FITUR KESIMPULAN & REKOMENDASI AI (GEMINI + VERTEX EXPRESS + FALLBACK)
         // =========================================================
         function toggleAiKeyConfig() {
             const panel = document.getElementById("ai-key-config");
@@ -1994,53 +1980,124 @@
                 "4. Rekomendasi Program Tindak Lanjut Bidang Kurikulum"
             ].join("\n");
 
-            const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
+            // Mendukung kunci Vertex AI Express (AQ.*) maupun Gemini API standar (AIza*)
+            const isVertexExpressKey = apiKey.startsWith("AQ.");
+            const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+            const endpointBuilders = isVertexExpressKey
+                ? [
+                    function (m) { return "https://aiplatform.googleapis.com/v1/publishers/google/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); },
+                    function (m) { return "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); }
+                ]
+                : [
+                    function (m) { return "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); },
+                    function (m) { return "https://aiplatform.googleapis.com/v1/publishers/google/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey); }
+                ];
+
+            const requestBody = JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                    temperature: 0.4,
+                    maxOutputTokens: 1500
+                }
+            });
+
             let aiResultText = "";
             let lastError = null;
+            let usedFallback = false;
 
-            for (let i = 0; i < modelsToTry.length; i++) {
-                const modelName = modelsToTry[i];
-                try {
-                    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + encodeURIComponent(apiKey);
-                    const resp = await fetch(endpoint, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: prompt }] }]
-                        })
-                    });
+            outerLoop:
+            for (let b = 0; b < endpointBuilders.length; b++) {
+                for (let i = 0; i < modelsToTry.length; i++) {
+                    const endpoint = endpointBuilders[b](modelsToTry[i]);
+                    try {
+                        const resp = await fetch(endpoint, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: requestBody
+                        });
 
-                    const data = await resp.json();
-                    if (!resp.ok) {
-                        throw new Error((data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status));
+                        let data = null;
+                        try {
+                            data = await resp.json();
+                        } catch (parseErr) {
+                            throw new Error("Respons server tidak valid (HTTP " + resp.status + ")");
+                        }
+
+                        if (!resp.ok) {
+                            throw new Error((data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status));
+                        }
+
+                        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+                            ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+                            : "";
+
+                        if (text && text.trim()) {
+                            aiResultText = text.trim();
+                            break outerLoop;
+                        }
+                    } catch (err) {
+                        lastError = err;
                     }
-
-                    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-                        ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
-                        : "";
-
-                    if (text) {
-                        aiResultText = text;
-                        break;
-                    }
-                } catch (err) {
-                    lastError = err;
                 }
+            }
+
+            // Fallback analitik otomatis apabila API Google AI tidak dapat dijangkau / kuota habis
+            if (!aiResultText) {
+                usedFallback = true;
+                aiResultText = buildLocalAnalyticalSummary(stats, lastError ? lastError.message : "");
             }
 
             loadingEl.classList.add("hidden");
             genBtn.disabled = false;
 
-            if (aiResultText) {
-                appState.lastAiText = aiResultText;
-                outputEl.innerHTML = formatMarkdownToSafeHtml(aiResultText);
-                outputEl.classList.remove("hidden");
-                copyBtn.classList.remove("hidden");
-                showToast("Kesimpulan AI berhasil dibuat!", "success");
+            appState.lastAiText = aiResultText;
+            outputEl.innerHTML = formatMarkdownToSafeHtml(aiResultText);
+            outputEl.classList.remove("hidden");
+            copyBtn.classList.remove("hidden");
+
+            if (usedFallback) {
+                showToast("Kesimpulan dirangkum via Analisis Lokal (API Gemini sedang tidak terjangkau).", "info");
             } else {
-                placeholderEl.classList.remove("hidden");
-                showToast("Gagal memanggil Gemini AI: " + (lastError ? lastError.message : "Periksa API Key / koneksi internet."), "error");
+                showToast("Kesimpulan Gemini AI berhasil dibuat!", "success");
             }
+        }
+
+        function buildLocalAnalyticalSummary(stats, errorReason) {
+            const totalResp = appState.responses.length;
+            const avgAll = totalResp === 0 ? 0 : Math.round(stats.reduce(function (a, b) { return a + b.percent; }, 0) / stats.length);
+
+            const penyebabLines = [];
+            stats.forEach(function (s) {
+                if (s.notesList && s.notesList.length > 0) {
+                    penyebabLines.push("- **" + s.shortLabel + " (" + s.percent + "%):** " + s.notesList.join("; "));
+                } else {
+                    penyebabLines.push("- **" + s.shortLabel + " (" + s.percent + "%):** Capaian baik, tidak ada catatan kendala khusus.");
+                }
+            });
+
+            const kendalaLines = [];
+            appState.responses.forEach(function (r) {
+                if (r.catatan && r.catatan.trim()) {
+                    kendalaLines.push("- **" + r.nama + ":** " + r.catatan.trim());
+                }
+            });
+
+            return [
+                "### 1. Ringkasan Eksekutif Capaian Pembelajaran",
+                "Berdasarkan laporan evaluasi dari **" + totalResp + " Ustadz/Ustadzah** SMA Islam Terpadu Al Ishlah Gorontalo, rata-rata capaian bidang Akademik & Kurikulum berada pada angka **" + avgAll + "%**.",
+                "",
+                "### 2. Sintesis Penyebab Capaian Belum Maksimal (per Indikator)",
+                penyebabLines.join("\n"),
+                "",
+                "### 3. Rangkuman Kendala Utama Selama Pembelajaran",
+                kendalaLines.length > 0 ? kendalaLines.join("\n") : "- Tidak ada kendala pembelajaran tambahan yang dilaporkan oleh Ustadz/Ustadzah.",
+                "",
+                "### 4. Rekomendasi Program Tindak Lanjut Bidang Kurikulum",
+                "- Melakukan pendampingan terjadwal bagi guru yang capaian indikatornya masih di bawah 85%.",
+                "- Menyinkronkan jadwal program remedial/pengayaan agar tidak berbenturan dengan agenda kesiswaan.",
+                "- Mengoptimalkan sarana pendukung KBM (laboratorium, jaringan internet, dan perangkat literasi-numerasi).",
+                errorReason ? ("\n*(Catatan sistem: Mode analisis lokal digunakan karena koneksi API Gemini: " + errorReason + ")*") : ""
+            ].join("\n");
         }
 
         function formatMarkdownToSafeHtml(md) {
@@ -2049,7 +2106,6 @@
             return lines.map(function (line) {
                 const trimmed = line.trim();
                 if (!trimmed) return '<div class="h-2"></div>';
-                // Bold **text**
                 const withBold = trimmed.replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900 font-bold">$1</strong>');
                 if (/^#{1,3}\s+/.test(withBold) || /^[1-4]\.\s+<strong/.test(withBold)) {
                     return '<h4 class="text-sm sm:text-base font-bold text-indigo-900 pt-2 border-b border-indigo-100 pb-1">' + withBold.replace(/^#{1,3}\s+/, "") + '</h4>';
@@ -2093,7 +2149,7 @@
             bodyEl.innerHTML = [
                 '<div class="grid grid-cols-2 gap-2 text-xs bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">',
                 '  <div><span class="text-slate-500">Mata Pelajaran:</span><br><strong class="text-slate-900">' + escapeHtml(item.mapel) + '</strong></div>',
-                '  <div><span class="text-slate-500">Kelas & Semester:</span><br><strong class="text-slate-900">Kelas ' + escapeHtml(item.kelas) + ' (' + escapeHtml(item.semester) + ')</strong></div>',
+                '  <div><span class="text-slate-500">Kelas &amp; Semester:</span><br><strong class="text-slate-900">Kelas ' + escapeHtml(item.kelas) + ' (' + escapeHtml(item.semester) + ')</strong></div>',
                 '</div>',
                 '<div class="space-y-2">' + indicatorsHtml + '</div>',
                 '<div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">',
@@ -2167,6 +2223,28 @@
                 },
                 {
                     id: "DEMO-2",
+                    timestamp: "02 Des 2026, 08:45",
+                    nama: "Azly M. Maumbu, S.Pd",
+                    mapel: "Bahasa Arab (X, XI, XII)",
+                    semester: "Ganjil 2026/2027",
+                    kelas: "X, XI, XII",
+                    q_perangkat: 100,
+                    note_perangkat: "",
+                    q_kbm: 100,
+                    note_kbm: "",
+                    q_evaluasi: 100,
+                    note_evaluasi: "",
+                    q_remedial: 75,
+                    note_remedial: "Beberapa siswa kelas X belum terbiasa dengan kosakata dasar (mufradat).",
+                    q_keislaman: 100,
+                    note_keislaman: "",
+                    q_litnum: 75,
+                    note_litnum: "Media interaktif membaca teks Arab gundul masih terus dikembangkan.",
+                    link: "",
+                    catatan: "Perlu penambahan waktu pembiasaan percakapan (muhadatsah) di luar jam KBM."
+                },
+                {
+                    id: "DEMO-3",
                     timestamp: "02 Des 2026, 09:05",
                     nama: "Rahmat Djafar, S.Pd",
                     mapel: "Matematika (XI, XII); Matematika Tingkat Lanjut (XI, XII); Koding dan Kecerdasan Artifisial (X, XI); Informatika (X, XII)",
@@ -2186,28 +2264,6 @@
                     note_litnum: "",
                     link: "",
                     catatan: "Koneksi internet di lab komputer terkadang melambat saat praktik Koding berbasis cloud."
-                },
-                {
-                    id: "DEMO-3",
-                    timestamp: "02 Des 2026, 10:20",
-                    nama: "Mardia Kai, Lc",
-                    mapel: "PAI (X, XI, XII); Sosiologi (X, XI, XII)",
-                    semester: "Ganjil 2026/2027",
-                    kelas: "X, XI, XII",
-                    q_perangkat: 100,
-                    note_perangkat: "",
-                    q_kbm: 100,
-                    note_kbm: "",
-                    q_evaluasi: 100,
-                    note_evaluasi: "",
-                    q_remedial: 100,
-                    note_remedial: "",
-                    q_keislaman: 100,
-                    note_keislaman: "",
-                    q_litnum: 75,
-                    note_litnum: "Penguatan numerasi berbasis data sosial di kelas X baru diterapkan pada 2 bab.",
-                    link: "",
-                    catatan: "Alhamdulillah pembelajaran berjalan kondusif."
                 },
                 {
                     id: "DEMO-4",
@@ -2305,6 +2361,18 @@
         }
 
         function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    showToast(successMsg || "Teks berhasil disalin!", "success");
+                }).catch(function () {
+                    fallbackCopy(text, successMsg);
+                });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
             const textarea = document.createElement("textarea");
             textarea.value = text;
             textarea.style.position = "fixed";
